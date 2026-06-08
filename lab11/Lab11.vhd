@@ -16,37 +16,46 @@ architecture BHV of Lab11 is
 	signal contador: integer range 0 to 999999 := 0;
 	
 	begin
-		process(Clock_in)
+		process(Clock_in, reset_in)
 			begin
 				if reset_in = '1' then
 					current_state <= Solto;
 					contador <= 0;
-					else	
-						case current_state is
-							when Solto =>
-								if botao_in = '1' then
-									if contador > 999999 then
-										current_state <= Pressionado;
-									else
-										contador <= contador + 1;
-									end if;
-								end if;
+				elsif rising_edge(Clock_in) then	
+					
+					case current_state is
+						when Solto =>
 							
-							when Pressionado =>
-								botao_limpo <= '1';
-								
-								if botao_in = '0' then
-									if contador > 999999 then
-										current_state <= Solto;
-									else
-										contador <= contador + 1;
-									end if;
+							if botao_in = '1' then
+								if contador < 999999 then
+									contador <= contador + 1;									
+								else
+									contador <= 0;
+									current_state <= Pressionado;
 								end if;
+							else 
+								contador <= 0;
+							end if;
+						
+						when Pressionado =>
 							
-							when others =>
-								current_state <= Solto;
-							end case;
+							if botao_in = '0' then
+								if contador < 999999 then
+									contador <= contador + 1;
+								else
+									contador <= 0;
+									current_state <= Solto;
+								end if;
+							else 
+								contador <= 0;
+							end if;
+						
+						when others =>
+							current_state <= Solto;
+						end case;
 						end if;
 				end process;
+				
+				botao_limpo <= '1' when current_state = Pressionado else '0';
 				
 			end architecture;
